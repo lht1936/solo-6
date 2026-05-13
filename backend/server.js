@@ -11,47 +11,71 @@ app.use(express.json());
 
 app.get('/api/weibo-hotsearch', async (req, res) => {
   try {
-    const response = await axios.get('https://s.weibo.com/top/summary', {
+    const response = await axios.get('https://weibo.com/ajax/side/hotSearch', {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Referer': 'https://weibo.com/'
       }
     });
 
-    const $ = cheerio.load(response.data);
-    const hotSearchList = [];
+    if (response.data && response.data.data && response.data.data.realtime) {
+      const hotSearchList = response.data.data.realtime
+        .filter((item, index) => index < 20)
+        .map((item, index) => ({
+          rank: index + 1,
+          title: item.note || item.word,
+          hotValue: formatNumber(item.num || item.hot_num || 0),
+          url: `https://s.weibo.com/weibo?q=${encodeURIComponent(item.note || item.word)}`
+        }));
 
-    $('#pl_top_realtimehot table tbody tr').each((index, element) => {
-      if (index === 0) return;
-      
-      const $td = $(element).find('td');
-      const rank = $(element).find('td.td-01').text().trim();
-      const title = $(element).find('td.td-02 a').text().trim();
-      const hotValue = $(element).find('td.td-02 span').text().trim();
-      const url = 'https://s.weibo.com' + $(element).find('td.td-02 a').attr('href');
-
-      if (title) {
-        hotSearchList.push({
-          rank: rank || index,
-          title,
-          hotValue,
-          url
-        });
+      if (hotSearchList.length > 0) {
+        res.json({ success: true, data: hotSearchList, source: '微博官方API' });
+        return;
       }
-    });
-
-    if (hotSearchList.length === 0) {
-      const mockData = generateMockHotSearch();
-      res.json({ success: true, data: mockData });
-    } else {
-      res.json({ success: true, data: hotSearchList });
     }
+
+    throw new Error('API返回数据格式异常');
   } catch (error) {
-    console.error('获取微博热搜失败:', error.message);
-    const mockData = generateMockHotSearch();
-    res.json({ success: true, data: mockData, note: '使用模拟数据' });
+    console.log('微博官方API失败，尝试其他来源:', error.message);
+    
+    try {
+      const response = await axios.get('https://api.vvhan.com/api/hotlist/wbHot', {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+        }
+      });
+
+      if (response.data && response.data.data) {
+        const hotSearchList = response.data.data.slice(0, 20).map((item, index) => ({
+          rank: index + 1,
+          title: item.title,
+          hotValue: formatNumber(item.hot || 0),
+          url: item.url || '#'
+        }));
+
+        if (hotSearchList.length > 0) {
+          res.json({ success: true, data: hotSearchList, source: '第三方API' });
+          return;
+        }
+      }
+      
+      throw new Error('第三方API也失败');
+    } catch (error2) {
+      console.error('获取微博热搜全部失败:', error2.message);
+      const mockData = generateMockHotSearch();
+      res.json({ success: true, data: mockData, note: '实时获取失败，使用演示数据' });
+    }
   }
 });
+
+function formatNumber(num) {
+  if (num >= 100000000) {
+    return (num / 100000000).toFixed(1) + '亿';
+  } else if (num >= 10000) {
+    return (num / 10000).toFixed(1) + '万';
+  }
+  return num.toString();
+}
 
 app.get('/api/xiaohongshu', async (req, res) => {
   const { keyword } = req.query;
