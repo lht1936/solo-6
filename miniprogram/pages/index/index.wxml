@@ -1,0 +1,21 @@
+<view class="container">
+  <view class="header">
+    <text class="title">🔥 微博热搜</text>
+    <text class="subtitle">点击查看相关小红书帖子</text>
+  </view>
+
+  <view class="hot-list" wx:if="{{hotList.length > 0}}">
+    <view class="hot-item" wx:for="{{hotList}}" wx:key="rank" bindtap="goToPosts" data-title="{{item.title}}">
+      <view class="rank rank-{{item.rank <= 3 ? 'top' : 'normal'}}">{{item.rank}}</view>
+      <view class="content">
+        <text class="title">{{item.title}}</text>
+        <text class="hot-value" wx:if="{{item.hotValue}}">{{item.hotValue}}</text>
+      </view>
+      <view class="arrow">›</view>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>
