@@ -132,21 +132,30 @@ function generateMockXiaohongshuPosts(keyword) {
     'https://picsum.photos/100/100?random=106'
   ];
 
-  const users = ['小红薯123', '生活达人', '探店小能手', '美妆博主', '旅行家', '美食控'];
+  const users = ['小丸子在努力', '是七七呀', '探店少女A', '美妆日记', '旅行的猫', '美食探索家'];
   
-  const templates = [
-    `终于找到关于「${keyword}」的最全攻略了！亲测有效，姐妹们收藏起来！`,
-    `分享我的${keyword}心得体会，这些坑千万别踩！`,
-    `${keyword}详细教程来啦！新手也能轻松学会～`,
-    `关于${keyword}你必须知道的几件事，干货满满！`,
-    `我宣布这是${keyword}天花板！太绝了！`,
-    `普通人如何玩转${keyword}？手把手教你！`
+  const titleTemplates = [
+    `🔥 ${keyword}太火了！保姆级攻略码住`,
+    `谁懂啊！关于${keyword}我有话要说💬`,
+    `✨ ${keyword}最新资讯！看完这篇就够了`,
+    `姐妹们！${keyword}真的绝绝子‼️`,
+    `📝 ${keyword}详细整理，建议收藏`,
+    `关于${keyword}，这篇真的太敢说了！`
   ];
 
-  return templates.map((content, index) => ({
+  const contentTemplates = [
+    `最近被${keyword}刷屏了！做了超多功课整理出来的干货，姐妹们赶紧收藏起来！亲测有效不踩雷～\n\n真的太喜欢分享这些实用内容了，希望能帮到大家！`,
+    `今天来聊聊${keyword}那些事儿～踩过的坑、走过的弯路都整理出来了，不要再浪费钱啦！\n\n觉得有用的话记得点赞收藏哦～`,
+    `关于${keyword}的最全攻略来啦！从入门到精通一篇搞定，新手小白也能轻松看懂～\n\n有什么问题评论区见！`,
+    `大数据请把这篇推给所有关心${keyword}的姐妹们！熬夜整理出来的精华内容，错过真的会后悔！\n\n关注我不迷路～`,
+    `救命！${keyword}真的太绝了！亲身体验分享，看完你就知道为什么这么火了！\n\n姐妹们还有什么想看的评论区告诉我～`,
+    `普通人也能看懂的${keyword}科普！用最简单的语言讲明白，看完你也是半个专家！\n\n收藏起来慢慢看～`
+  ];
+
+  return titleTemplates.map((title, index) => ({
     id: index + 1,
-    title: `${keyword} - ${['超详细攻略', '心得分享', '入门教程', '避坑指南', '好物推荐', '经验总结'][index]}`,
-    content,
+    title,
+    content: contentTemplates[index],
     image: images[index],
     avatar: avatars[index],
     username: users[index],
